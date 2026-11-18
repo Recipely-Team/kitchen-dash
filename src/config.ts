@@ -19,7 +19,7 @@ export const Feel = {
   coyoteMs: 100,
   bufferMs: 130,
   maxFall: 1200,
-  springVelocity: 1450,
+  springVelocity: 1620,
   stompBounce: 700,
   hurtKnockX: 360,
   hurtKnockY: 520,

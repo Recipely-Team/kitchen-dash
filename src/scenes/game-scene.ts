@@ -253,7 +253,7 @@ export class GameScene extends Phaser.Scene {
 
   private checkSprings(): void {
     const b = this.player.arcade;
-    if (b.velocity.y < 0) return;
+    if (b.velocity.y < 0 || !this.player.springArmed) return;
     for (const s of this.springs) {
       if (Math.abs(s.x - b.center.x) < 40 && b.bottom > s.y - 52 && b.bottom < s.y - 6) {
         this.player.spring();

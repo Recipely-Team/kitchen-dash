@@ -40,12 +40,22 @@ export class Player {
   frozen = false;
   /** Set by a cutscene (the jump into the pot): the scene animates the view, so update leaves it alone. */
   cinematic = false;
+  /**
+   * A spring launches only when armed: it disarms on launch and re-arms on the next landing.
+   * Falling back onto the spring after its own launch therefore lands instead of bouncing forever;
+   * jumping onto it again launches again.
+   */
+  springArmed = true;
+  /** While a spring launch rises, releasing jump does not cut it short. */
+  private springBoost = false;
 
   constructor(private readonly scene: Phaser.Scene, x: number, y: number) {
     this.body = scene.physics.add.image(x, y - BODY_H / 2, 'px').setVisible(false);
     const b = this.body.body as Phaser.Physics.Arcade.Body;
     b.setSize(BODY_W, BODY_H, true);
-    b.setMaxVelocityY(Feel.maxFall);
+    // Arcade's max velocity caps both directions; the cap must not clip a spring launch upward.
+    // Falling speed is capped in `update` instead.
+    b.setMaxVelocityY(Feel.springVelocity + 100);
     b.setGravityY(0);
     this.view = scene.add.image(x, y, 'chef-idle').setOrigin(0.5, 0.985).setScale(VIEW_SCALE).setDepth(Depth.player);
     this.dust = scene.add
@@ -86,6 +96,8 @@ export class Player {
 
   spring(): void {
     this.arcade.setVelocityY(-Feel.springVelocity);
+    this.springArmed = false;
+    this.springBoost = true;
     this.coyote = 0;
     this.squash = 1.4;
     this.setMood('surprised', 500);
@@ -114,6 +126,8 @@ export class Player {
     const b = this.arcade;
     const dt = dtMs / 1000;
     const grounded = b.blocked.down || b.touching.down;
+    if (b.velocity.y >= 0) this.springBoost = false;
+    if (grounded && b.velocity.y >= 0) this.springArmed = true;
 
     if (!this.frozen) {
       const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -135,9 +149,10 @@ export class Player {
         Sfx.jump();
         this.dust.explode(5, this.body.x, b.bottom);
       }
-      if (!input.jumpHeld && b.velocity.y < -260) b.setVelocityY(b.velocity.y * Feel.jumpCut);
+      if (!input.jumpHeld && !this.springBoost && b.velocity.y < -260) b.setVelocityY(b.velocity.y * Feel.jumpCut);
     }
 
+    if (b.velocity.y > Feel.maxFall) b.setVelocityY(Feel.maxFall);
     // Gravity shaping: hang at the apex while jump is held, fall faster than you rise.
     const vy = b.velocity.y;
     const scale = vy > 0 ? Feel.fallGravityScale : Math.abs(vy) < Feel.apexBand && input.jumpHeld ? Feel.apexGravityScale : 1;
