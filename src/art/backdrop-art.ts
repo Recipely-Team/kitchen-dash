@@ -16,9 +16,10 @@ export interface Theme {
   readonly accent: string;
 }
 
-export const themes: Readonly<Record<'morning' | 'sunset', Theme>> = {
+export const themes: Readonly<Record<'morning' | 'sunset' | 'night', Theme>> = {
   morning: { wallTop: '#FFF3E3', wallBottom: '#FBE2C8', tile: '#FFF8EF', grout: '#F1D9BE', sky: ['#9ED8FF', '#E4F5FF'], accent: '#8FD3B6' },
   sunset: { wallTop: '#FFE7DC', wallBottom: '#F7CDBE', tile: '#FFF1EA', grout: '#EBC3B2', sky: ['#FF9E7A', '#FFD9A8'], accent: '#F7A8B8' },
+  night: { wallTop: '#EDE7FA', wallBottom: '#D9CFF0', tile: '#F4F0FC', grout: '#CFC4E8', sky: ['#2B2F5C', '#6A6FB0'], accent: '#7E86C9' },
 };
 
 /** Subway-tile wall that repeats; 256 × 256. */

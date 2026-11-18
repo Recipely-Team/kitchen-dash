@@ -37,17 +37,19 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: 128, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
 
     const best = Best.read();
+    const step = Math.min(300, (W - W * 0.38) / levels.length);
+    const cw = step - 26;
     levels.forEach((l, i) => {
-      const x = titleX + (i - (levels.length - 1) / 2) * 300;
+      const x = titleX + (i - (levels.length - 1) / 2) * step;
       const y = 340;
-      card(this, x, y, 270, 210);
+      card(this, x, y, cw, 210);
       label(this, x, y - 70, `${i + 1}`, 40, '#FFFFFF', '#E0663A');
-      label(this, x, y - 22, l.name, 30, '#5A3424', '#FFF4E6');
+      label(this, x, y - 22, l.name, cw < 250 ? 25 : 30, '#5A3424', '#FFF4E6');
       label(this, x, y + 14, l.recipe, 22, '#B0703E', '#FFF4E6');
       l.ingredients.forEach((k, j) => this.add.image(x - 66 + j * 44, y + 52, k).setScale(S * 0.7));
       const hats = best[l.id] ?? 0;
       label(this, x, y + 86, hats > 0 ? '★'.repeat(hats) + '☆'.repeat(3 - hats) : '', 26, '#FFC93C', '#7A4A2A');
-      const hit = this.add.rectangle(x, y, 270, 210, 0, 0).setInteractive({ useHandCursor: true });
+      const hit = this.add.rectangle(x, y, cw, 210, 0, 0).setInteractive({ useHandCursor: true });
       hit.on('pointerup', () => this.play(i));
     });
     button(this, titleX, H - 200, 'Play', () => this.play(0), { w: 300, h: 84, size: 40 });

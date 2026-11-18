@@ -24,7 +24,7 @@ export interface Level {
   readonly id: string;
   readonly name: string;
   readonly recipe: string;
-  readonly theme: 'morning' | 'sunset';
+  readonly theme: 'morning' | 'sunset' | 'night';
   readonly ingredients: readonly IngredientKey[];
   readonly width: number;
   readonly height: number;
