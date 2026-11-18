@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { moverVelocity } from './mover-path';
 import { Depth, TILE } from '../config';
 import { SS } from '../systems/textures';
 
@@ -134,12 +135,10 @@ export class Mover {
 
   update(dtMs: number): void {
     this.t += dtMs / 1000;
-    const w = (Math.PI * 2) / this.period;
     const b = this.sprite.body as Phaser.Physics.Arcade.Body;
-    const tx = this.ox + Math.sin(this.t * w) * this.dx * TILE;
-    const ty = this.oy + Math.sin(this.t * w) * this.dy * TILE;
-    const dt = Math.max(0.001, dtMs / 1000);
-    b.setVelocity((tx - this.sprite.x) / dt, (ty - this.sprite.y) / dt);
+    const vx = moverVelocity(this.t, this.period, this.dx * TILE, this.ox, this.sprite.x);
+    const vy = moverVelocity(this.t, this.period, this.dy * TILE, this.oy, this.sprite.y);
+    b.setVelocity(vx, vy);
   }
 }
 
