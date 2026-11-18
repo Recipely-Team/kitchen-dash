@@ -58,6 +58,7 @@ One hat for cooking, two for every ingredient, three for most of the stars too. 
 |:-:|---|---|---|
 | 1 | **Morning Pantry** | Margherita | Shelves, a biscuit staircase, timed burners (with a safer shelf route above), the sink on moving trays, a jelly spring to a secret shelf |
 | 2 | **Sunset Bakery** | Pancakes | A rhythm of burners, a long sink crossing, a zig-zag shelf climb, a berry only the spring can reach |
+| 3 | **Moonlight Diner** | Midnight Omelette | Night kitchen: shelf stairs, the long sink with lifts, a burner corridor under a shelf route, a spring to the cheese, a last climb to the pot |
 
 ### Controls
 
