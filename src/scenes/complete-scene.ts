@@ -1,9 +1,9 @@
+import { fit } from '../systems/view';
 import * as Phaser from 'phaser';
 import { levels } from '../levels/levels';
 import type { Level } from '../levels/level-model';
 import type { RunResult } from '../game/run-state';
 import { SS } from '../systems/textures';
-import { GameKit } from '../systems/game-kit';
 import { button, card, label } from './ui';
 
 const S = 1 / SS;
@@ -16,8 +16,7 @@ export class CompleteScene extends Phaser.Scene {
 
   create(data: { result: RunResult; level: Level }): void {
     const { result: r, level } = data;
-    const W = this.scale.width;
-    const H = this.scale.height;
+    const { W, H } = fit(this);
     this.add.rectangle(W / 2, H / 2, W, H, 0x2b1d17, 0.5);
     const panel = this.add.container(0, 0);
     panel.add(card(this, W / 2, H / 2, 640, 560));
@@ -45,7 +44,7 @@ export class CompleteScene extends Phaser.Scene {
     const y = H / 2 + 205;
     panel.add(button(this, W / 2 - 200, y, 'Again', () => this.go('game', { levelIndex: r.levelIndex }), { w: 170, color: 0x8edb6a, size: 30 }));
     panel.add(button(this, W / 2, y, 'Menu', () => this.go('title'), { w: 170, color: 0x8fb8d9, size: 30 }));
-    panel.add(next !== undefined ? button(this, W / 2 + 200, y, 'Next', () => this.go('game', { levelIndex: r.levelIndex + 1 }), { w: 170, size: 30 }) : button(this, W / 2 + 200, y, 'Done', () => { GameKit.exit(); this.go('title'); }, { w: 170, size: 30 }));
+    panel.add(next !== undefined ? button(this, W / 2 + 200, y, 'Next', () => this.go('game', { levelIndex: r.levelIndex + 1 }), { w: 170, size: 30 }) : button(this, W / 2 + 200, y, 'Done', () => this.go('title'), { w: 170, size: 30 }));
     panel.setY(60).setAlpha(0);
     this.tweens.add({ targets: panel, y: 0, alpha: 1, duration: 380, ease: 'Back.Out' });
   }

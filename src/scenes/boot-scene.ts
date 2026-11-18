@@ -3,6 +3,7 @@ import { buildChefTextures, buildTextures } from '../systems/textures';
 import { GameKit } from '../systems/game-kit';
 import { Sfx } from '../systems/sfx';
 import { label } from './ui';
+import { fit } from '../systems/view';
 
 /** Rasterises every SVG once, wires Game Kit, then opens the title screen. */
 export class BootScene extends Phaser.Scene {
@@ -15,7 +16,8 @@ export class BootScene extends Phaser.Scene {
     g.fillStyle(0xffffff).fillRect(0, 0, 2, 2);
     g.generateTexture('px', 2, 2);
     g.destroy();
-    const msg = label(this, this.scale.width / 2, this.scale.height / 2, 'Preheating the oven…', 30);
+    const v = fit(this);
+    const msg = label(this, v.W / 2, v.H / 2, 'Preheating the oven…', 30);
     void buildTextures(this).then(() => {
       msg.destroy();
       GameKit.on((m) => {

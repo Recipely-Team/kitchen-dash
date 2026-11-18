@@ -1,11 +1,12 @@
 import * as Phaser from 'phaser';
 import { FONT } from '../config';
 import { Sfx } from '../systems/sfx';
+import { K } from '../systems/view';
 
 /** Text in the game's rounded style, with a soft outline so it reads on any background. */
 export const label = (scene: Phaser.Scene, x: number, y: number, text: string, size: number, color = '#FFF4E6', stroke = '#5A3424'): Phaser.GameObjects.Text =>
   scene.add
-    .text(x, y, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: '800', color, stroke, strokeThickness: Math.max(3, size / 6), align: 'center' })
+    .text(x, y, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: '800', color, stroke, strokeThickness: Math.max(3, size / 6), align: 'center', resolution: K })
     .setOrigin(0.5)
     .setShadow(0, Math.max(2, size / 14), 'rgba(58,42,34,0.35)', 0, true, true);
 

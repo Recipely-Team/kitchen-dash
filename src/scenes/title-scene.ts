@@ -4,6 +4,7 @@ import { Best } from '../game/run-state';
 import { SS } from '../systems/textures';
 import { Sfx } from '../systems/sfx';
 import { button, card, label } from './ui';
+import { fit } from '../systems/view';
 
 const S = 1 / SS;
 
@@ -14,8 +15,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const W = this.scale.width;
-    const H = this.scale.height;
+    const { W, H } = fit(this);
     this.add.tileSprite(0, 0, W * SS, H * SS, 'wall-morning').setOrigin(0).setScale(S);
     const shade = this.add.graphics();
     shade.fillGradientStyle(0xffffff, 0xffffff, 0x7a4a2a, 0x7a4a2a, 0, 0, 0.22, 0.22).fillRect(0, 0, W, H);
@@ -44,9 +44,9 @@ export class TitleScene extends Phaser.Scene {
       label(this, x, y - 70, `${i + 1}`, 40, '#FFFFFF', '#E0663A');
       label(this, x, y - 22, l.name, 30, '#5A3424', '#FFF4E6');
       label(this, x, y + 14, l.recipe, 22, '#B0703E', '#FFF4E6');
-      l.ingredients.forEach((k, j) => this.add.image(x - 66 + j * 44, y + 62, k).setScale(S * 0.7));
+      l.ingredients.forEach((k, j) => this.add.image(x - 66 + j * 44, y + 52, k).setScale(S * 0.7));
       const hats = best[l.id] ?? 0;
-      label(this, x, y + 100, hats > 0 ? '★'.repeat(hats) + '☆'.repeat(3 - hats) : '', 26, '#FFC93C', '#7A4A2A');
+      label(this, x, y + 86, hats > 0 ? '★'.repeat(hats) + '☆'.repeat(3 - hats) : '', 26, '#FFC93C', '#7A4A2A');
       const hit = this.add.rectangle(x, y, 270, 210, 0, 0).setInteractive({ useHandCursor: true });
       hit.on('pointerup', () => this.play(i));
     });

@@ -1,3 +1,4 @@
+import { screenOrigin, viewSize } from '../systems/view';
 import * as Phaser from 'phaser';
 import { Depth, TILE } from '../config';
 import { TileIndex } from '../art/tile-art';
@@ -105,21 +106,23 @@ export const buildWorld = (scene: Phaser.Scene, level: Level): World => {
 
 /** Parallax kitchen behind the level: tiled wall, then windows, utensils and jars at their depths. */
 export const buildBackdrop = (scene: Phaser.Scene, level: Level): Phaser.GameObjects.TileSprite => {
+  const o = screenOrigin(scene);
+  const v = viewSize(scene);
   const wall = scene.add
-    .tileSprite(0, 0, scene.scale.width * SS, scene.scale.height * SS, `wall-${level.theme}`)
+    .tileSprite(o.x, o.y, v.W * SS, v.H * SS, `wall-${level.theme}`)
     .setOrigin(0)
     .setScale(1 / SS)
     .setScrollFactor(0)
     .setDepth(Depth.backdrop);
   const shade = scene.add.graphics().setScrollFactor(0).setDepth(Depth.backdrop + 1);
   shade.fillGradientStyle(0xffffff, 0xffffff, 0x7a4a2a, 0x7a4a2a, 0, 0, 0.16, 0.16);
-  shade.fillRect(0, 0, 4000, scene.scale.height);
+  shade.fillRect(o.x, o.y, v.W, v.H);
   for (const e of level.entities) {
     if (e.kind !== 'decor') continue;
     const key = e.art === 'window' ? `window-${level.theme}` : e.art;
     const factor = e.art === 'window' ? 0.55 : 0.75;
     scene.add
-      .image(e.x * TILE * factor, e.y * TILE, key)
+      .image(e.x * TILE * factor + o.x * (1 - factor), e.y * TILE, key)
       .setOrigin(0)
       .setScale(1 / SS)
       .setScrollFactor(factor, 1)

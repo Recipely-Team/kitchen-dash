@@ -102,8 +102,9 @@ export class Player {
   }
 
   respawn(x: number, y: number): void {
-    this.body.setPosition(x, y - BODY_H / 2);
-    this.arcade.setVelocity(0, 0);
+    // reset, not setPosition: it also moves the body's previous position, so the physics step
+    // does not read the jump back from the sink as a fall through the counter.
+    this.arcade.reset(x, y - BODY_H / 2);
     this.invincible = 900;
     this.setMood('hello', 600);
   }

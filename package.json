@@ -12,6 +12,7 @@
     "chef": "node scripts/build-chef.mjs"
   },
   "dependencies": {
+    "@fontsource/baloo-2": "^5.3.0",
     "phaser": "^4.2.1"
   },
   "devDependencies": {
@@ -19,5 +20,6 @@
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vitest": "^3.2.7"
-  }
+  },
+  "license": "AGPL-3.0-only"
 }

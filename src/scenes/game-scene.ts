@@ -9,6 +9,7 @@ import { Controls } from '../game/controls';
 import { MAX_HEARTS, scoreRun, Best, type RunState } from '../game/run-state';
 import { Sfx } from '../systems/sfx';
 import { GameKit } from '../systems/game-kit';
+import { K } from '../systems/view';
 
 interface Pickup {
   readonly img: Phaser.GameObjects.Image;
@@ -141,6 +142,7 @@ export class GameScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     // Two rows of headroom above the level, so things on the top rows can scroll clear of the HUD.
+    cam.setZoom(K);
     cam.setBounds(0, -2 * TILE, L.width * TILE, (L.height + 2) * TILE);
     cam.startFollow(pb, true, 0.12, 0.1, 0, 20);
     cam.setDeadzone(120, 140);

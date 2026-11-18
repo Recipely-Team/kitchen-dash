@@ -1,3 +1,4 @@
+import { fit, pointerView, viewSize } from '../systems/view';
 import * as Phaser from 'phaser';
 import type { Level } from '../levels/level-model';
 import type { RunState } from '../game/run-state';
@@ -5,7 +6,6 @@ import { MAX_HEARTS } from '../game/run-state';
 import { Controls } from '../game/controls';
 import { SS } from '../systems/textures';
 import { Sfx } from '../systems/sfx';
-import { GameKit } from '../systems/game-kit';
 import { button, card, label } from './ui';
 
 const S = 1 / SS;
@@ -31,8 +31,9 @@ export class HudScene extends Phaser.Scene {
   }
 
   create(): void {
-    const W = this.scale.width;
+    const { W } = fit(this);
     this.input.addPointer(3);
+    card(this, 96, 72, 168, 112, 24).setAlpha(0.88);
     for (let i = 0; i < MAX_HEARTS; i++) this.hearts.push(this.add.image(46 + i * 46, 44, 'heart').setScale(S * 1.15));
     this.add.image(46, 100, 'star').setScale(S * 1.1);
     this.starText = label(this, 92, 100, '0', 32).setOrigin(0, 0.5);
@@ -74,8 +75,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private buildPad(): HudScene['pad'] {
-    const H = this.scale.height;
-    const W = this.scale.width;
+    const { W, H } = viewSize(this);
     const disc = (x: number, y: number, r: number, icon: string): Phaser.GameObjects.Container => {
       const g = this.add.graphics();
       g.fillStyle(0x3a2a22, 0.22).fillCircle(0, 4, r);
@@ -92,10 +92,10 @@ export class HudScene extends Phaser.Scene {
     let l = false;
     let r = false;
     let j = false;
-    const H = this.scale.height;
-    const W = this.scale.width;
-    for (const p of this.input.manager.pointers) {
-      if (p === undefined || !p.isDown) continue;
+    const { W, H } = viewSize(this);
+    for (const ptr of this.input.manager.pointers) {
+      if (ptr === undefined || !ptr.isDown) continue;
+      const p = pointerView(ptr);
       if (p.y < 130 && p.x > W - 120) continue;
       if (p.x < W * 0.42) {
         if (p.y > H * 0.35) {
@@ -142,15 +142,13 @@ export class HudScene extends Phaser.Scene {
       this.pauseLayer = undefined;
       return;
     }
-    const W = this.scale.width;
-    const H = this.scale.height;
+    const { W, H } = viewSize(this);
     const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x2b1d17, 0.55).setInteractive();
     const c = card(this, W / 2, H / 2, 460, 420);
     const title = label(this, W / 2, H / 2 - 140, 'Paused', 52);
     const resume = button(this, W / 2, H / 2 - 40, 'Resume', () => this.togglePause());
     const restart = button(this, W / 2, H / 2 + 50, 'Restart', () => this.scene.get('game').scene.restart(), { color: 0x8edb6a });
     const menu = button(this, W / 2, H / 2 + 140, 'Menu', () => {
-      GameKit.exit();
       this.scene.stop('game');
       this.scene.start('title');
     }, { color: 0x8fb8d9 });

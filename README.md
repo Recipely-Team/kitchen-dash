@@ -1,41 +1,138 @@
-# Kitchen Dash
+<div align="center">
 
-An original side-scrolling platformer starring Recipely's chef. The chef runs through a kitchen,
-collects the ingredients of a recipe, and finishes the level by jumping into the pot. It is a game
-in the platformer genre; it copies no existing game's characters, levels, art or music.
+# 🍕 Kitchen Dash
 
-Built for the game platform planned in Recipely PR #688 (`docs/chef-and-games-plan.md`,
-`docs/games-architecture-research.md`): a web game made with **Phaser 4.2.1** that runs inside the
-Recipely app's WebView and talks to the app only through **Game Kit v1** messages.
+### A kitchen platformer starring the Recipely chef.
 
-## Run
+Run along the counters, hop across the shelves, ride the trays over the sink<br/>
+and collect every ingredient of the recipe. Then jump into the pot to cook it.
+
+[![Play now](https://img.shields.io/badge/play-recipely--kitchen--dash.pages.dev-E0663A?style=for-the-badge&labelColor=5A3424)](https://recipely-kitchen-dash.pages.dev)
+&nbsp;
+![Phaser 4](https://img.shields.io/badge/Phaser-4.2-5A3424?style=for-the-badge)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-5A3424?style=for-the-badge&logo=typescript&logoColor=FFC93C)
+![Size](https://img.shields.io/badge/download-~400%20KB-5A3424?style=for-the-badge)
+[![License AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-5A3424?style=for-the-badge)](#license)
+
+<br/>
+
+<img src="docs/screenshots/burners.jpg" alt="The chef on the counter beside a stove burner in flame, with stars on a shelf above" width="860" />
+
+</div>
+
+<br/>
+
+## The game
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**🧺 Cook the recipe**<br/>
+Each level is a recipe. The card at the top shows its ingredients; find them all, then jump into the pot at the end.
+
+</td>
+<td width="33%" valign="top">
+
+**🔥 Read the kitchen**<br/>
+Burners flicker before they flame. Sinks need a tray ride. A pink jelly launches you to a hidden top shelf.
+
+</td>
+<td width="33%" valign="top">
+
+**⭐ Earn three hats**<br/>
+One hat for cooking, two for every ingredient, three for most of the stars too. Your best is kept.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/screenshots/spring.jpg" alt="The chef jumping over the sink between trays, beside a pink jelly spring" width="49%" />
+<img src="docs/screenshots/title.jpg" alt="The title screen with the chef waving and two level cards" width="49%" />
+</div>
+
+### Levels
+
+| | Level | Recipe | What it teaches |
+|:-:|---|---|---|
+| 1 | **Morning Pantry** | Margherita | Shelves, a biscuit staircase, timed burners (with a safer shelf route above), the sink on moving trays, a jelly spring to a secret shelf |
+| 2 | **Sunset Bakery** | Pancakes | A rhythm of burners, a long sink crossing, a zig-zag shelf climb, a berry only the spring can reach |
+
+### Controls
+
+| | Phone | Keyboard |
+|---|---|---|
+| Run | ◀ ▶ pads, bottom left | ← → or A D |
+| Jump | ▲ pad, bottom right. Hold for higher | Space, Z, W or ↑ |
+| Pause | ⏸ top right | Esc |
+
+The jump is forgiving on purpose: it still works for a moment after you leave a ledge, and a press
+just before landing is remembered.
+
+<br/>
+
+## Made for Recipely
+
+Kitchen Dash runs inside the [Recipely](https://github.com/Recipely-Team/recipely) app, and on the
+open web at the link above.
+
+- **Your chef.** The chef is the app's own character, drawn by the same rig the app uses
+  (`npm run chef` bundles it from `../recipely`). When the app sends your outfit, the game redraws it.
+- **One small message protocol.** The game never calls the app directly. It sends and receives
+  **Game Kit v1** messages (`src/systems/game-kit.ts`):
+
+  | Out (game → app) | In (app → game) |
+  |---|---|
+  | `ready` · `score.submit` · `haptic` · `exit` | `launch` · `pause` · `resume` · `chefChanged` |
+
+  Outside the app the same calls fall back to the browser (`navigator.vibrate`, local best scores).
+- **Sharp on every screen.** Layout is written for a 720-pixel-tall view. On a high-density
+  phone the canvas renders up to 1.75× larger and each camera zooms to match (`src/systems/view.ts`),
+  so the 2× vector art keeps its detail.
+
+<br/>
+
+## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 (keyboard: arrows / WASD, jump: Space / Z / Up)
-npm test           # level design checks (vitest)
-npm run typecheck
-npm run build      # dist/: one HTML file + one JS bundle (~400 KB gzipped, engine included)
-npm run chef       # re-bundle the chef drawing from ../recipely after the rig changes
+npm run dev        # local server; open the printed URL
+npm test           # level design checks
+npm run build      # dist/: one page, one script, the font
 ```
 
-## What is in it
+| Script | What it does |
+|---|---|
+| `npm run dev` | Vite dev server, reachable from a phone on the same network (`--host`) |
+| `npm test` | Every level: a start and a goal, each ingredient once, nothing buried in a wall, every gap jumpable, no wall too tall |
+| `npm run typecheck` | Strict TypeScript |
+| `npm run build` | Type check, then the production bundle |
+| `npm run chef` | Re-bundle the chef drawing after the app's rig changes |
+
+## How it is built
 
 | Area | Where | Notes |
 |---|---|---|
-| Chef | `src/chef/chef-art.generated.js` | The app's own chef rig (`recipely/src/presentation/base/widgets/chef`), bundled by `scripts/build-chef.mjs`; any look the app sends is redrawn |
-| Feel | `src/config.ts`, `src/game/player.ts` | Coyote time, jump buffer, variable jump, apex hang, faster fall, squash and stretch |
-| Levels | `src/levels/level-1.ts`, `level-2.ts` | Written with `LevelBuilder` calls; each beat teaches one idea |
-| Level checks | `tests/levels.test.ts` | Start/goal, every ingredient once, nothing buried, every gap jumpable, no wall too tall |
-| Art | `src/art/*.ts` | All vector (SVG strings), rasterised at 2× on boot; no image files |
-| Sound | `src/systems/sfx.ts` | Synthesised with Web Audio; no audio files |
-| Host bridge | `src/systems/game-kit.ts` | `ready`, `score.submit`, `haptic`, `exit` out; `launch`, `pause`, `resume`, `chefChanged` in |
+| Feel | `src/config.ts` · `src/game/player.ts` | Coyote time, jump buffer, variable jump height, apex hang, faster fall, squash and stretch |
+| Levels | `src/levels/` | Written as `LevelBuilder` calls; each section teaches one idea |
+| World | `src/game/world.ts` | Tiles shape themselves from their neighbours; one-way shelves; parallax kitchen |
+| Art | `src/art/` | All vector, rasterised at 2× when the game boots. No image files |
+| Sound | `src/systems/sfx.ts` | Synthesised with Web Audio. No audio files |
+| Text | `@fontsource/baloo-2` | The rounded font ships with the game and loads before the first frame |
+| Hosting | `public/_headers` | Cloudflare Pages: a strict Content-Security-Policy (everything from this origin), immutable assets |
 
-## Measured (desktop Chrome, 2026-11-18)
+**Measured** on desktop Chrome: 60 fps with about 635 objects in level 1; 399 KB gzipped,
+engine included. Real-phone numbers come next.
 
-- 60 fps steady while running and jumping, WebGL renderer, ~635 game objects in level 1.
-- Jump height 2.92 tiles, run speed 430 px/s (as designed in `Feel`).
-- Bundle 1.47 MB raw / 399 KB gzipped.
+<br/>
 
-Not yet measured: real phones (the Phase 1 device bake-off in the plan), and running inside the
-Recipely WebView (needs `react-native-webview`, a native dependency the owner has to approve).
+## License
+
+The code is [AGPL-3.0](LICENSE). The Recipely name, logo and chef character are trademarks of
+Recipely and are not covered by the code licence.
+
+<div align="center">
+<br/>
+<sub>Part of the <a href="https://github.com/Recipely-Team">Recipely Team</a> games · Report a vulnerability privately to <b>recep@recipely.net</b></sub>
+</div>
