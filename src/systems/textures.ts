@@ -32,14 +32,29 @@ const addSvg = async (scene: Phaser.Scene, key: string, svg: string, w: number, 
 
 const addArt = (scene: Phaser.Scene, key: string, a: SpriteArt): Promise<void> => addSvg(scene, key, a.svg, a.w, a.h);
 
-/** Chef textures for one look; called again when the app sends a new look. */
+/**
+ * Chef textures for one look; called again when the app sends a new look (Game Kit `launch`,
+ * `chefChanged`). Each mood is a canvas texture that is repainted in place: removing a texture that
+ * images on screen still use crashes Phaser ("reading 'resolution'"), so the key never goes away.
+ */
 export const buildChefTextures = async (scene: Phaser.Scene, look: unknown = defaultChefLook): Promise<void> => {
-  await Promise.all(
-    ChefTex.map((mood) => {
-      const svg = chefSvg(look, mood).replace('<svg ', `<svg width="${CHEF_W}" height="${CHEF_H}" `);
-      return addSvg(scene, `chef-${mood}`, svg, CHEF_W, CHEF_H);
-    }),
+  const w = CHEF_W * SS;
+  const h = CHEF_H * SS;
+  const imgs = await Promise.all(
+    ChefTex.map((mood) => loadImage(sized(chefSvg(look, mood).replace('<svg ', `<svg width="${CHEF_W}" height="${CHEF_H}" `), w, h))),
   );
+  ChefTex.forEach((mood, i) => {
+    const key = `chef-${mood}`;
+    const img = imgs[i];
+    if (img === undefined) return;
+    const existing = scene.textures.exists(key) ? scene.textures.get(key) : null;
+    if (existing !== null && !(existing instanceof Phaser.Textures.CanvasTexture)) return;
+    const tex = existing ?? scene.textures.createCanvas(key, w, h);
+    if (tex === null) return;
+    tex.context.clearRect(0, 0, w, h);
+    tex.context.drawImage(img, 0, 0, w, h);
+    tex.refresh();
+  });
 };
 
 /** All art, rasterised once at boot. The tileset is one strip so the tilemap can use it. */
