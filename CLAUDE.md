@@ -17,7 +17,7 @@ Cloudflare Pages (`recipely-kitchen-dash.pages.dev`), opened inside the Recipely
 - **Physics are tested**: movers, springs and reachability have unit tests; a level change keeps them green.
 - **Deploying is going live**: a Pages deploy reaches every installed Recipely app on its next open.
 - **Keep the top-left free when hosted** (the app's close button).
-- **GitHub**: one write at a time (push, PR, merge), each after the previous result. Never bursts.
+- **Outside services** (GitHub, Cloudflare, Firebase, stores…): never poll, never create repos or accounts, few and batched writes — the owner's GitHub account was suspended twice in Nov 2026 for automated activity. Limits and rules: `~/.claude/docs/third-party-limits.md`, enforced by the `github-guard` / `services-guard` hooks. A Pages deploy counts too: batch changes into one deploy.
 - English only in code, comments and docs.
 
 ## Skills (`.claude/skills/`)
