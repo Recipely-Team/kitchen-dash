@@ -94,6 +94,12 @@ open web at the link above.
 
 <br/>
 
+### Inside the app
+
+The Recipely app lists the game from its server catalogue and opens it full screen in landscape.
+A deploy here reaches every installed app on its next open — no app release. Inside the app the
+hearts move right to leave room for the app's close button.
+
 ## Run it
 
 ```bash
