@@ -1,3 +1,4 @@
+import { GameKit, HOST_CLOSE_ROOM } from '../systems/game-kit';
 import { fit, pointerView, viewSize } from '../systems/view';
 import * as Phaser from 'phaser';
 import type { Level } from '../levels/level-model';
@@ -33,10 +34,12 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     const { W } = fit(this);
     this.input.addPointer(3);
-    card(this, 96, 72, 168, 112, 24).setAlpha(0.88);
-    for (let i = 0; i < MAX_HEARTS; i++) this.hearts.push(this.add.image(46 + i * 46, 44, 'heart').setScale(S * 1.15));
-    this.add.image(46, 100, 'star').setScale(S * 1.1);
-    this.starText = label(this, 92, 100, '0', 32).setOrigin(0, 0.5);
+    // Inside the Recipely app its close button sits top-left: the hearts card starts after it.
+    const L = GameKit.isHosted() ? HOST_CLOSE_ROOM : 0;
+    card(this, L + 96, 72, 168, 112, 24).setAlpha(0.88);
+    for (let i = 0; i < MAX_HEARTS; i++) this.hearts.push(this.add.image(L + 46 + i * 46, 44, 'heart').setScale(S * 1.15));
+    this.add.image(L + 46, 100, 'star').setScale(S * 1.1);
+    this.starText = label(this, L + 92, 100, '0', 32).setOrigin(0, 0.5);
 
     const n = this.level.ingredients.length;
     const name = label(this, 0, 52, this.level.recipe, 26, '#B0703E', '#FFF4E6');

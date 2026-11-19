@@ -59,6 +59,9 @@ const send = (type: string, payload: unknown = {}): void => {
   else if (window.parent !== window) window.parent.postMessage(msg, '*');
 };
 
+/** Game units kept free at the top-left inside the Recipely app, where its close button sits. */
+export const HOST_CLOSE_ROOM = 64;
+
 export const GameKit = {
   isHosted: (): boolean => (window as unknown as RnWindow).ReactNativeWebView !== undefined || window.parent !== window,
   on: (l: Listener): (() => void) => {
