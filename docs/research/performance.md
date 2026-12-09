@@ -14,7 +14,7 @@ Researched 2026-11-19 from the official Phaser and WebView docs listed under Sou
 - **WebView**: the OS can kill the render process (`onRenderProcessGone` / `onContentProcessDidTerminate` in the host); profile Android with `chrome://inspect`, iOS with Safari Web Inspector.
 
 ## This game
-- Render scale K (≤ 1.75, `src/systems/view.ts`) already caps resolution; keep it adaptive if frames drop.
+- Render scale K is capped at **1.5** (`src/systems/view.ts`, was 1.75, which drew more rows than a 3× phone screen has). Measured headless at 844×390, 3× density (CPU renderer, relative numbers): canvas 2726×1260 → 2337×1080, a frame in play 45.3 → 35.3 ms; text and art stay sharp.
 - Character textures are canvas textures repainted in place (the app's chef look) — repaint only when the look changes.
 - Watch: score/timer `Text` updates every frame, the pause dim layer, and per-level texture generation at boot.
 

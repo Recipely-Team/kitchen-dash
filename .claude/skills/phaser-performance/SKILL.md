@@ -16,7 +16,7 @@ Research and sources: `docs/research/performance.md`.
 2. Score, timers and counters: update `Text` only when the value changes, or use `BitmapText`.
 3. One full-screen layer at a time; the pause dim is the only exception.
 4. Pre-touch shaders and generate textures at boot, never mid-level.
-5. Keep render scale K ≤ 1.75 (`src/systems/view.ts`); lower it adaptively if frames stay > 20 ms.
+5. Keep render scale K ≤ 1.5 (`src/systems/view.ts`); lower it adaptively if frames stay > 20 ms.
 6. No allocations in `update()` loops; pool bullets/ingredients/particles.
 
 ## Done means

@@ -3,5 +3,7 @@ export const Controls = {
   touchLeft: false,
   touchRight: false,
   touchJump: false,
+  /** A jump tap seen by a pointerdown event; latched so a tap shorter than a frame still jumps. */
+  jumpTap: false,
   isTouchDevice: typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0),
 };

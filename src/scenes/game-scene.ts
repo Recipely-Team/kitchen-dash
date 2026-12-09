@@ -199,7 +199,8 @@ export class GameScene extends Phaser.Scene {
     const left = Controls.touchLeft || (k !== undefined && (k.left.isDown || k.a.isDown));
     const right = Controls.touchRight || (k !== undefined && (k.right.isDown || k.d.isDown));
     const jumpHeld = Controls.touchJump || (k !== undefined && (k.up.isDown || k.w.isDown || k.space.isDown || k.z.isDown));
-    const jumpPressed = jumpHeld && !this.jumpWasHeld;
+    const jumpPressed = (jumpHeld && !this.jumpWasHeld) || Controls.jumpTap;
+    Controls.jumpTap = false;
     this.jumpWasHeld = jumpHeld;
 
     this.player.update({ left: this.isDone ? false : left, right: this.isDone ? false : right, jumpHeld, jumpPressed: this.isDone ? false : jumpPressed }, dt);

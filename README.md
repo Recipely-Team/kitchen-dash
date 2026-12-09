@@ -89,7 +89,7 @@ open web at the link above.
 
   Outside the app the same calls fall back to the browser (`navigator.vibrate`, local best scores).
 - **Sharp on every screen.** Layout is written for a 720-pixel-tall view. On a high-density
-  phone the canvas renders up to 1.75× larger and each camera zooms to match (`src/systems/view.ts`),
+  phone the canvas renders up to 1.5× larger and each camera zooms to match (`src/systems/view.ts`),
   so the 2× vector art keeps its detail.
 
 <br/>
@@ -99,6 +99,10 @@ open web at the link above.
 The Recipely app lists the game from its server catalogue and opens it full screen in landscape.
 A deploy here reaches every installed app on its next open — no app release. Inside the app the
 hearts move right to leave room for the app's close button.
+
+## Languages
+
+All 14 Recipely app languages. The game uses the app's language from the launch message, or the browser's outside the app. Every string is a row in `src/i18n.ts` (shared with Catch & Cook); `tests/i18n.test.ts` checks each row has all 14 languages and the same placeholders.
 
 ## Run it
 

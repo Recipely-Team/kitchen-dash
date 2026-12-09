@@ -3,7 +3,7 @@ import { TILE } from '../config';
 import { spriteArt, type SpriteArt } from '../art/sprite-art';
 import { tileSvgs } from '../art/tile-art';
 import { jarsArt, themes, utensilsArt, wallArt, waterFillArt, waterTopArt, windowArt } from '../art/backdrop-art';
-import { chefSvg, defaultChefLook } from '../chef/chef-art.generated.js';
+import { chefSvg, chefWalkSvg, defaultChefLook } from '../chef/chef-art.generated.js';
 
 /** Supersampling: art is rasterised at this scale and drawn at 1/SS, so it stays sharp on phones. */
 export const SS = 2;
@@ -11,6 +11,8 @@ export const SS = 2;
 /** Chef moods the game uses; the app's rig draws each one. */
 export const ChefTex = ['idle', 'happy', 'surprised', 'sorry', 'success', 'hello'] as const;
 export type ChefMoodKey = (typeof ChefTex)[number];
+/** Walk-cycle frames (`chef-walk-0` … `chef-walk-3`): feet step, body bobs, arms swing. */
+export const CHEF_WALK_FRAMES = 4;
 export const CHEF_W = 96;
 export const CHEF_H = Math.round((CHEF_W * 276) / 240);
 
@@ -40,11 +42,12 @@ const addArt = (scene: Phaser.Scene, key: string, a: SpriteArt): Promise<void> =
 export const buildChefTextures = async (scene: Phaser.Scene, look: unknown = defaultChefLook): Promise<void> => {
   const w = CHEF_W * SS;
   const h = CHEF_H * SS;
-  const imgs = await Promise.all(
-    ChefTex.map((mood) => loadImage(sized(chefSvg(look, mood).replace('<svg ', `<svg width="${CHEF_W}" height="${CHEF_H}" `), w, h))),
-  );
-  ChefTex.forEach((mood, i) => {
-    const key = `chef-${mood}`;
+  const frames: { key: string; svg: string }[] = [
+    ...ChefTex.map((mood) => ({ key: `chef-${mood}`, svg: chefSvg(look, mood) })),
+    ...Array.from({ length: CHEF_WALK_FRAMES }, (_, i) => ({ key: `chef-walk-${i}`, svg: chefWalkSvg(look, i) })),
+  ];
+  const imgs = await Promise.all(frames.map((f) => loadImage(sized(f.svg.replace('<svg ', `<svg width="${CHEF_W}" height="${CHEF_H}" `), w, h))));
+  frames.forEach(({ key }, i) => {
     const img = imgs[i];
     if (img === undefined) return;
     const existing = scene.textures.exists(key) ? scene.textures.get(key) : null;

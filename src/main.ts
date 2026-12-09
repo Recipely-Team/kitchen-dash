@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import '@fontsource/baloo-2/latin-800.css';
+import '@fontsource/baloo-2/800.css';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './config';
 import { BootScene } from './scenes/boot-scene';
 import { TitleScene } from './scenes/title-scene';
@@ -14,7 +14,8 @@ import { K } from './systems/view';
  * Height is fixed at 720; width expands to the screen (EXPAND), so phones see more level, not bars.
  */
 // The rounded game font ships with the game; text drawn before it loads would keep the fallback.
-await document.fonts.load('800 32px "Baloo 2"').catch(() => undefined);
+// Sample text pulls in the Latin-ext and Devanagari subsets too, so canvas text never draws a fallback glyph.
+await document.fonts.load('800 32px "Baloo 2"', 'Aşğıçöüé अ').catch(() => undefined);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

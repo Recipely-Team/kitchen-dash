@@ -1,3 +1,4 @@
+import { t, tl } from '../i18n';
 import { GameKit, HOST_CLOSE_ROOM } from '../systems/game-kit';
 import { fit, pointerView, viewSize } from '../systems/view';
 import * as Phaser from 'phaser';
@@ -42,7 +43,7 @@ export class HudScene extends Phaser.Scene {
     this.starText = label(this, L + 92, 100, '0', 32).setOrigin(0, 0.5);
 
     const n = this.level.ingredients.length;
-    const name = label(this, 0, 52, this.level.recipe, 26, '#B0703E', '#FFF4E6');
+    const name = label(this, 0, 52, tl(this.level.recipe), 26, '#B0703E', '#FFF4E6');
     const cw = 48 + name.width + n * 64;
     card(this, W / 2, 52, cw, 80, 22).setAlpha(0.95);
     name.setOrigin(0, 0.5).setX(W / 2 - cw / 2 + 22).setDepth(1);
@@ -68,8 +69,9 @@ export class HudScene extends Phaser.Scene {
     this.pad.left.setVisible(Controls.isTouchDevice);
     this.pad.right.setVisible(Controls.isTouchDevice);
     this.pad.jump.setVisible(Controls.isTouchDevice);
-    this.input.on('pointerdown', () => {
+    this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
       Sfx.unlock();
+      if (this.pauseLayer === undefined && this.isJumpZone(pointerView(ptr))) Controls.jumpTap = true;
       if (!this.pad.left.visible) {
         Controls.isTouchDevice = true;
         [this.pad.left, this.pad.right, this.pad.jump].forEach((p) => p.setVisible(true));
@@ -84,10 +86,16 @@ export class HudScene extends Phaser.Scene {
       g.fillStyle(0x3a2a22, 0.22).fillCircle(0, 4, r);
       g.fillStyle(0xfff4e6, 0.55).fillCircle(0, 0, r);
       g.lineStyle(4, 0xffffff, 0.75).strokeCircle(0, 0, r);
-      const t = label(this, 0, -2, icon, r * 0.75, '#5A3424', '#FFFFFF');
-      return this.add.container(x, y, [g, t]).setDepth(10);
+      const glyph = label(this, 0, -2, icon, r * 0.75, '#5A3424', '#FFFFFF');
+      return this.add.container(x, y, [g, glyph]).setDepth(10);
     };
     return { left: disc(110, H - 110, 72, '◀'), right: disc(280, H - 110, 72, '▶'), jump: disc(W - 140, H - 120, 92, '▲') };
+  }
+
+  /** The right-hand jump area, in logical view units (the pause button corner excluded). */
+  private isJumpZone(p: { x: number; y: number }): boolean {
+    const { W, H } = viewSize(this);
+    return !(p.y < 130 && p.x > W - 120) && p.x > W * 0.55 && p.y > H * 0.3;
   }
 
   override update(): void {
@@ -105,7 +113,7 @@ export class HudScene extends Phaser.Scene {
           if (p.x < 195) l = true;
           else r = true;
         }
-      } else if (p.x > W * 0.55 && p.y > H * 0.3) j = true;
+      } else if (this.isJumpZone(p)) j = true;
     }
     Controls.touchLeft = l;
     Controls.touchRight = r;
@@ -148,10 +156,10 @@ export class HudScene extends Phaser.Scene {
     const { W, H } = viewSize(this);
     const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x2b1d17, 0.55).setInteractive();
     const c = card(this, W / 2, H / 2, 460, 420);
-    const title = label(this, W / 2, H / 2 - 140, 'Paused', 52);
-    const resume = button(this, W / 2, H / 2 - 40, 'Resume', () => this.togglePause());
-    const restart = button(this, W / 2, H / 2 + 50, 'Restart', () => this.scene.get('game').scene.restart(), { color: 0x8edb6a });
-    const menu = button(this, W / 2, H / 2 + 140, 'Menu', () => {
+    const title = label(this, W / 2, H / 2 - 140, t('paused'), 52);
+    const resume = button(this, W / 2, H / 2 - 40, t('resume'), () => this.togglePause());
+    const restart = button(this, W / 2, H / 2 + 50, t('restart'), () => this.scene.get('game').scene.restart(), { color: 0x8edb6a });
+    const menu = button(this, W / 2, H / 2 + 140, t('menu'), () => {
       this.scene.stop('game');
       this.scene.start('title');
     }, { color: 0x8fb8d9 });

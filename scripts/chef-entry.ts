@@ -60,3 +60,50 @@ const stripAura = (n: ChefNode): ChefNode =>
 
 export const chefViewBox = chefGeometry.viewBox.full;
 export { defaultChefLook, chefCatalogue };
+
+/**
+ * One frame of the walk cycle (0–3) for side-scrolling games: the left foot lifts (0), both plant (1),
+ * the right foot lifts (2), both plant (3). The body bobs and leans with the step and the arms swing
+ * against the feet. Built from the idle pose, so every outfit walks.
+ */
+export const chefWalkSvg = (look: ChefLook, step: number): string => {
+  const s = ((Math.floor(step) % 4) + 4) % 4;
+  const lift = { L: [11, 0, 0, 0][s] ?? 0, R: [0, 0, 11, 0][s] ?? 0 };
+  const bob = [-7, 2, -7, 2][s] ?? 0;
+  const tilt = [5, 0, -5, 0][s] ?? 0;
+  const swing = [28, 0, -28, 0][s] ?? 0;
+  const isFoot = (c: ChefNode): boolean => {
+    const e = c as { kind: string; cy?: number; fill?: string };
+    return e.kind === 'ellipse' && (e.cy ?? 0) >= 228 && (e.fill === '@sh' || e.cy === 229);
+  };
+  // The feet are lifted out of the body and drawn in front of the whole outfit, so a raised foot shows.
+  const feet: ChefNode[] = [];
+  const pull = (n: ChefNode): ChefNode => {
+    if (n.kind !== 'group') return n;
+    const kept: ChefNode[] = [];
+    for (const c of n.children) {
+      if (isFoot(c)) feet.push(c);
+      else kept.push(pull(c));
+    }
+    return { ...n, children: kept } as ChefNode;
+  };
+  const stepFoot = (c: ChefNode): ChefNode => {
+    const e = c as { cx?: number; cy?: number };
+    const up = (e.cx ?? 120) < 120 ? lift.L : lift.R;
+    // The body group bobs; a planted foot is held on the floor by undoing the bob.
+    return { ...c, cy: (e.cy ?? 0) - up - bob } as ChefNode;
+  };
+  const walk = (n: ChefNode): ChefNode => {
+    if (n.kind !== 'group') return n;
+    const motion = (n as { motion?: string }).motion;
+    if (motion === 'sway') {
+      const body = pull(n) as ChefNode & { children: ChefNode[] };
+      return { ...body, children: [...body.children.map(walk), ...feet.map(stepFoot)], transform: `translate(0 ${bob}) rotate(${tilt} 120 230)` } as ChefNode;
+    }
+    const children = n.children.map(walk);
+    if (motion === 'armL' || motion === 'armR') return { ...n, children, transform: `rotate(${swing})` } as ChefNode;
+    return { ...n, children } as ChefNode;
+  };
+  const scene = chefScene(look, 'idle');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${chefGeometry.viewBox.full}">${defs(scene.gradients)}${node(walk(stripAura(scene.root)))}</svg>`;
+};

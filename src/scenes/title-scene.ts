@@ -1,3 +1,4 @@
+import { t, tl } from '../i18n';
 import * as Phaser from 'phaser';
 import { levels } from '../levels/levels';
 import { Best } from '../game/run-state';
@@ -33,7 +34,7 @@ export class TitleScene extends Phaser.Scene {
 
     const titleX = W * 0.64;
     const title = label(this, titleX, 120, 'Kitchen Dash', 92, '#FFFFFF', '#E0663A');
-    label(this, titleX, 190, 'A Recipely chef adventure', 28, '#5A3424', '#FFF4E6');
+    label(this, titleX, 190, t('kd.tagline'), 28, '#5A3424', '#FFF4E6');
     this.tweens.add({ targets: title, y: 128, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
 
     const best = Best.read();
@@ -44,15 +45,15 @@ export class TitleScene extends Phaser.Scene {
       const y = 340;
       card(this, x, y, cw, 210);
       label(this, x, y - 70, `${i + 1}`, 40, '#FFFFFF', '#E0663A');
-      label(this, x, y - 22, l.name, cw < 250 ? 25 : 30, '#5A3424', '#FFF4E6');
-      label(this, x, y + 14, l.recipe, 22, '#B0703E', '#FFF4E6');
+      // Names are shrunk to the card (long words in German, Russian…).
+      for (const n of [label(this, x, y - 22, tl(l.name), cw < 250 ? 25 : 30, '#5A3424', '#FFF4E6'), label(this, x, y + 14, tl(l.recipe), 22, '#B0703E', '#FFF4E6')]) n.setScale(Math.min(1, (cw - 24) / n.width));
       l.ingredients.forEach((k, j) => this.add.image(x - 66 + j * 44, y + 52, k).setScale(S * 0.7));
       const hats = best[l.id] ?? 0;
       label(this, x, y + 86, hats > 0 ? '★'.repeat(hats) + '☆'.repeat(3 - hats) : '', 26, '#FFC93C', '#7A4A2A');
       const hit = this.add.rectangle(x, y, cw, 210, 0, 0).setInteractive({ useHandCursor: true });
       hit.on('pointerup', () => this.play(i));
     });
-    button(this, titleX, H - 200, 'Play', () => this.play(0), { w: 300, h: 84, size: 40 });
+    button(this, titleX, H - 200, t('play'), () => this.play(0), { w: 300, h: 84, size: 40 });
     Sfx.unlock();
   }
 

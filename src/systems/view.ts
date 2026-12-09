@@ -13,7 +13,9 @@ import * as Phaser from 'phaser';
 export const K = ((): number => {
   const short = Math.min(window.innerWidth, window.innerHeight) || 720;
   const dpr = window.devicePixelRatio || 1;
-  return Phaser.Math.Clamp(Math.round(((short * dpr) / 720) * 4) / 4, 1, 1.75);
+  // Capped at 1.5 (was 1.75): 1.75 drew more rows than a 3× phone screen has — ~27 % more pixels
+  // for no visible gain (docs/research/performance.md).
+  return Phaser.Math.Clamp(Math.round(((short * dpr) / 720) * 4) / 4, 1, 1.5);
 })();
 
 /** The logical size of the view (what layout code calls W × H). */

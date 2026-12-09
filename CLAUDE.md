@@ -6,7 +6,7 @@ Cloudflare Pages (`recipely-kitchen-dash.pages.dev`), opened inside the Recipely
 ## Layout
 - `src/levels/` — three levels built with `level-builder.ts`; `src/game/` — player, movers, controls, run state.
 - `src/scenes/` — boot, menu, play, HUD (hearts, stars, recipe card, pause, touch buttons).
-- `src/systems/` — `game-kit.ts` (Recipely host bridge, `HOST_CLOSE_ROOM`), `view.ts` (render scale K ≤ 1.75), textures, sfx.
+- `src/systems/` — `game-kit.ts` (Recipely host bridge, `HOST_CLOSE_ROOM`), `view.ts` (render scale K ≤ 1.5), textures, sfx.
 - `src/chef/` — the Recipely chef rig, bundled by `npm run chef` from the Recipely app's sources; repainted in place when the app sends the player's look.
 - `docs/research/` — performance research with sources.
 

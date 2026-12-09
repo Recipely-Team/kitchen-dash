@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Depth, Feel } from '../config';
 import type { ChefMoodKey } from '../systems/textures';
-import { SS } from '../systems/textures';
+import { CHEF_WALK_FRAMES, SS } from '../systems/textures';
 import { Sfx } from '../systems/sfx';
 import { GameKit } from '../systems/game-kit';
 
@@ -29,6 +29,8 @@ export class Player {
   readonly view: Phaser.GameObjects.Image;
   private readonly dust: Phaser.GameObjects.Particles.ParticleEmitter;
   private coyote = 0;
+  /** Milliseconds left in which releasing jump cannot cut the rise (Feel.minJumpMs). */
+  private rising = 0;
   private buffer = 0;
   private wasGrounded = true;
   private squash = 1;
@@ -143,13 +145,15 @@ export class Player {
       this.buffer = input.jumpPressed ? Feel.bufferMs : Math.max(0, this.buffer - dtMs);
       if (this.buffer > 0 && this.coyote > 0) {
         b.setVelocityY(-Feel.jumpVelocity);
+        this.rising = Feel.minJumpMs;
         this.buffer = 0;
         this.coyote = 0;
         this.squash = 1.3;
         Sfx.jump();
         this.dust.explode(5, this.body.x, b.bottom);
       }
-      if (!input.jumpHeld && !this.springBoost && b.velocity.y < -260) b.setVelocityY(b.velocity.y * Feel.jumpCut);
+      this.rising = Math.max(0, this.rising - dtMs);
+      if (!input.jumpHeld && !this.springBoost && this.rising === 0 && b.velocity.y < -260) b.setVelocityY(b.velocity.y * Feel.jumpCut);
     }
 
     if (b.velocity.y > Feel.maxFall) b.setVelocityY(Feel.maxFall);
@@ -177,14 +181,17 @@ export class Player {
     const sy = this.squash * air;
     const sx = 1 / Math.sqrt(sy);
     this.bob += dtMs * (0.012 + speed * 0.012);
-    const bobY = grounded ? Math.abs(Math.sin(this.bob)) * -5 * speed + Math.sin(this.bob * 0.35) * 1.2 * (1 - speed) : 0;
+    const isWalking = grounded && speed > 0.15;
+    // The walk frames carry the step bounce, so the extra bob only breathes while standing.
+    const bobY = grounded && !isWalking ? Math.sin(this.bob * 0.35) * 1.2 : 0;
     this.view.setPosition(this.body.x, b.bottom + 2 + bobY);
     this.view.setScale(VIEW_SCALE * sx * this.facing, VIEW_SCALE * sy);
     this.view.setRotation(Phaser.Math.Clamp(b.velocity.x / Feel.runSpeed, -1, 1) * (grounded ? 0.08 : 0.14));
     this.view.setAlpha(this.invincible > 0 ? (Math.floor(this.invincible / 80) % 2 === 0 ? 0.35 : 1) : 1);
     if (grounded && speed > 0.6 && Math.random() < 0.12) this.dust.emitParticleAt(this.body.x - this.facing * 12, b.bottom, 1);
     const mood: ChefMoodKey = this.moodHold > 0 ? this.mood : grounded ? 'idle' : b.velocity.y < 0 ? 'happy' : 'surprised';
-    const key = `chef-${mood}`;
+    // Running on the ground steps through the walk cycle (about 8 steps a second at full speed).
+    const key = isWalking && this.moodHold <= 0 ? `chef-walk-${Math.floor(this.bob / (Math.PI / 2)) % CHEF_WALK_FRAMES}` : `chef-${mood}`;
     if (this.view.texture.key !== key) this.view.setTexture(key);
   }
 }

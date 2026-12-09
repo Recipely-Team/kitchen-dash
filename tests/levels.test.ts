@@ -11,7 +11,55 @@ const JUMP_TILES = (Feel.jumpVelocity * Feel.jumpVelocity) / (2 * Feel.gravity) 
 const airTime = Feel.jumpVelocity / Feel.gravity + Math.sqrt((2 * (Feel.jumpVelocity ** 2 / (2 * Feel.gravity))) / (Feel.gravity * Feel.fallGravityScale));
 const GAP_TILES = (Feel.runSpeed * airTime) / TILE;
 
+/**
+ * The shortest possible jump — a phone tap released at once — stepped like the player's update
+ * (cut allowed after Feel.minJumpMs, fall gravity heavier). Returns its peak in tiles.
+ */
+const tapJumpTiles = (): number => {
+  const dt = 1 / 60;
+  let vy = -Feel.jumpVelocity;
+  let y = 0;
+  let peak = 0;
+  let rising: number = Feel.minJumpMs;
+  while (y <= 0) {
+    rising = Math.max(0, rising - dt * 1000);
+    if (rising === 0 && vy < -260) vy *= Feel.jumpCut;
+    vy += Feel.gravity * (vy > 0 ? Feel.fallGravityScale : 1) * dt;
+    y += vy * dt;
+    peak = Math.min(peak, y);
+  }
+  return -peak / TILE;
+};
+
+describe('jump on a phone', () => {
+  it('a quick tap still lands on a three-tile shelf, like holding a key does', () => {
+    expect(tapJumpTiles()).toBeGreaterThanOrEqual(3.25);
+  });
+});
+
 describe.each(levels.map((l) => [l.name, l] as const))('%s', (_name, level) => {
+  it('puts every shelf within a quick tap of a step beside or below it (springs and lifts excepted)', () => {
+    const tap = tapJumpTiles();
+    const standable = (x: number, y: number): boolean => cell(level, x, y) !== Cell.Empty && cell(level, x, y - 1) === Cell.Empty;
+    const climbTo = (x: number, y: number): number => {
+      let best = Infinity;
+      for (let sx = x - 4; sx <= x + 4; sx++) for (let sy = y + 1; sy < level.height; sy++) if (standable(sx, sy)) best = Math.min(best, sy - y);
+      return best;
+    };
+    for (let y = 1; y < level.height; y++) {
+      for (let x = 0; x < level.width; x++) {
+        if (cell(level, x, y) !== Cell.Shelf || !standable(x, y) || (cell(level, x - 1, y) === Cell.Shelf && standable(x - 1, y))) continue;
+        // One shelf = one run of standable shelf cells; reaching any part of it is enough.
+        let end = x;
+        while (cell(level, end + 1, y) === Cell.Shelf && standable(end + 1, y)) end++;
+        const helped = level.entities.some((e) => (e.kind === 'spring' || e.kind === 'mover') && e.x >= x - 8 && e.x <= end + 8);
+        if (helped) continue;
+        let best = Infinity;
+        for (let cx = x; cx <= end; cx++) best = Math.min(best, climbTo(cx, y));
+        if (best !== Infinity) expect(best, `shelf at ${x}-${end},${y}`).toBeLessThanOrEqual(tap - 0.25);
+      }
+    }
+  });
   it('has one start, one goal and a full grid', () => {
     expect(level.entities.filter((e) => e.kind === 'start')).toHaveLength(1);
     expect(level.entities.filter((e) => e.kind === 'goal')).toHaveLength(1);

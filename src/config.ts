@@ -14,8 +14,13 @@ export const Feel = {
   groundDecel: 3600,
   airAccel: 2100,
   turnBoost: 1.6,
-  jumpVelocity: 930,
-  jumpCut: 0.42,
+  jumpVelocity: 1060,
+  jumpCut: 0.55,
+  /**
+   * A jump rises at least this long before letting go can cut it, so a quick phone tap clears a
+   * three-tile shelf (3.4 tiles) and holding goes higher (3.8): the same game on touch and keys.
+   */
+  minJumpMs: 300,
   coyoteMs: 100,
   bufferMs: 130,
   maxFall: 1200,
