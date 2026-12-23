@@ -34,7 +34,7 @@ const listeners = new Set<Listener>();
 const isHostMessage = (v: unknown): v is HostMessage & { kit: number } => {
   if (typeof v !== 'object' || v === null) return false;
   const o = v as Record<string, unknown>;
-  return o['kit'] === KIT && typeof o['type'] === 'string' && ['launch', 'pause', 'resume', 'chefChanged', 'settingsChanged'].includes(o['type'] as string);
+  return o['kit'] === KIT && typeof o['type'] === 'string' && ['launch', 'pause', 'resume', 'chefChanged', 'settingsChanged'].includes(o['type']);
 };
 
 const onMessage = (e: MessageEvent): void => {

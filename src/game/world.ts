@@ -1,5 +1,5 @@
 import { screenOrigin, viewSize } from '../systems/view';
-import * as Phaser from 'phaser';
+import type * as Phaser from 'phaser';
 import { Depth, TILE } from '../config';
 import { TileIndex } from '../art/tile-art';
 import { SS } from '../systems/textures';

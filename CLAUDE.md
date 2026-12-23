@@ -11,7 +11,9 @@ Cloudflare Pages (`recipely-kitchen-dash.pages.dev`), opened inside the Recipely
 - `docs/research/` — performance research with sources.
 
 ## Commands
-`npm run dev` · `npm test` · `npm run typecheck` · `npm run build` · deploy: see the `recipely-host` skill.
+`npm run dev` · `npm run check` (typecheck + lint + tests) · `npm run build` · deploy: see the `recipely-host` skill.
+CI runs `check`, `build` and `check:size` (JS gzip budget 440 KB — raise it only as a stated decision) on every PR and push to `main`.
+Lint (`eslint.config.js`) is the games' shared readability block; files over 300 lines are listed there and the list only shrinks.
 
 ## Rules
 - **Physics are tested**: movers, springs and reachability have unit tests; a level change keeps them green.

@@ -1,4 +1,4 @@
-import * as Phaser from 'phaser';
+import type * as Phaser from 'phaser';
 import { moverVelocity } from './mover-path';
 import { Depth, TILE } from '../config';
 import { SS } from '../systems/textures';
